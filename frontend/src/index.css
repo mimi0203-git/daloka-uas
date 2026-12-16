@@ -1,0 +1,173 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-sky-500 selection:text-white;
+  }
+}
+
+/* Prevent space-y-* containers from pushing full-viewport fixed modal backdrops down */
+.fixed.inset-0 {
+  margin-top: 0 !important;
+}
+
+/* Dashboard dark-mode surface & contrast adaptation (excludes printable .invoice-paper) */
+html.dark .dashboard-theme-scope .bg-white:not(.invoice-paper):not(.invoice-paper *),
+html.dark .dashboard-theme-scope .bg-white\/95:not(.invoice-paper):not(.invoice-paper *) {
+  background-color: #0f172a;
+}
+
+html.dark .dashboard-theme-scope :is(
+  .bg-slate-50,
+  .bg-slate-50\/50,
+  .bg-slate-50\/70,
+  .bg-slate-100,
+  .bg-slate-100\/80,
+  .bg-slate-200\/80
+):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: #1e293b;
+}
+
+html.dark .dashboard-theme-scope .bg-slate-900:not(.invoice-paper):not(.invoice-paper *) {
+  background-color: #1e293b;
+  border: 1px solid #334155;
+}
+
+html.dark .dashboard-theme-scope :is(
+  .border-slate-100,
+  .border-slate-200,
+  .border-slate-200\/80,
+  .border-slate-200\/90,
+  .border-slate-300
+):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: #1e293b;
+}
+
+html.dark .dashboard-theme-scope :is(.divide-slate-100, .divide-slate-200):not(.invoice-paper):not(.invoice-paper *) > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1e293b;
+}
+
+html.dark .dashboard-theme-scope .text-slate-900:not(.invoice-paper):not(.invoice-paper *) {
+  color: #f8fafc;
+}
+
+html.dark .dashboard-theme-scope .text-slate-800:not(.invoice-paper):not(.invoice-paper *) {
+  color: #f1f5f9;
+}
+
+html.dark .dashboard-theme-scope .text-slate-700:not(.invoice-paper):not(.invoice-paper *) {
+  color: #cbd5e1;
+}
+
+html.dark .dashboard-theme-scope :is(.text-slate-600, .text-slate-500):not(.invoice-paper):not(.invoice-paper *) {
+  color: #94a3b8;
+}
+
+html.dark .dashboard-theme-scope :is(.bg-sky-50, .bg-sky-50\/60, .bg-sky-100):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(14, 165, 233, 0.16);
+}
+
+html.dark .dashboard-theme-scope :is(.bg-emerald-50, .bg-emerald-100):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(16, 185, 129, 0.16);
+}
+
+html.dark .dashboard-theme-scope :is(.bg-amber-50, .bg-amber-50\/50, .bg-amber-100, .bg-amber-100\/70):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(245, 158, 11, 0.16);
+}
+
+html.dark .dashboard-theme-scope :is(.bg-rose-50, .bg-rose-100, .bg-rose-100\/70):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(244, 63, 94, 0.16);
+}
+
+html.dark .dashboard-theme-scope :is(.bg-indigo-50, .bg-indigo-100):not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(99, 102, 241, 0.16);
+}
+
+html.dark .dashboard-theme-scope .bg-teal-50:not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(20, 184, 166, 0.16);
+}
+
+html.dark .dashboard-theme-scope :is(.border-sky-100, .border-sky-200):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+html.dark .dashboard-theme-scope :is(.border-emerald-100, .border-emerald-200):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+html.dark .dashboard-theme-scope :is(.border-amber-200, .border-amber-200\/80):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+html.dark .dashboard-theme-scope :is(.border-rose-200, .border-rose-200\/80):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: rgba(251, 113, 133, 0.3);
+}
+
+html.dark .dashboard-theme-scope :is(.border-indigo-100, .border-indigo-200):not(.invoice-paper):not(.invoice-paper *) {
+  border-color: rgba(129, 140, 248, 0.3);
+}
+
+html.dark .dashboard-theme-scope :is(.text-sky-600, .text-sky-700, .text-sky-800):not(.invoice-paper):not(.invoice-paper *) {
+  color: #7dd3fc;
+}
+
+html.dark .dashboard-theme-scope :is(.text-emerald-600, .text-emerald-700, .text-emerald-800):not(.invoice-paper):not(.invoice-paper *) {
+  color: #6ee7b7;
+}
+
+html.dark .dashboard-theme-scope :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900):not(.invoice-paper):not(.invoice-paper *) {
+  color: #fcd34d;
+}
+
+html.dark .dashboard-theme-scope :is(.text-rose-500, .text-rose-600, .text-rose-700, .text-rose-800, .text-rose-900):not(.invoice-paper):not(.invoice-paper *) {
+  color: #fda4af;
+}
+
+html.dark .dashboard-theme-scope :is(.text-indigo-600, .text-indigo-700, .text-indigo-800, .text-indigo-900):not(.invoice-paper):not(.invoice-paper *) {
+  color: #a5b4fc;
+}
+
+html.dark .dashboard-theme-scope :is(.text-teal-600, .text-teal-700):not(.invoice-paper):not(.invoice-paper *) {
+  color: #5eead4;
+}
+
+html.dark .dashboard-theme-scope :is(
+  .hover\:bg-slate-50,
+  .hover\:bg-slate-50\/70,
+  .hover\:bg-slate-100,
+  .hover\:bg-slate-200,
+  .hover\:bg-sky-50
+):hover:not(.invoice-paper):not(.invoice-paper *) {
+  background-color: rgba(51, 65, 85, 0.65);
+}
+
+html.dark .dashboard-theme-scope :is(input, select, textarea):not(.invoice-paper *) {
+  color: #f1f5f9;
+}
+
+html.dark .dashboard-theme-scope select option {
+  background-color: #0f172a;
+  color: #f1f5f9;
+}
+
+/* Keep printable invoice/eticket crisp light paper */
+html.dark .invoice-paper {
+  background-color: #ffffff;
+  color: #1e293b;
+}
+
+/* Print styles for Invoice */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

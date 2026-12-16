@@ -1,0 +1,102 @@
+name: Deploy Daloka to VPS
+
+on:
+  push:
+    branches:
+      - Beta
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-vps
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - name: Check backend syntax
+        run: |
+          node --check backend/src/server.js
+          node --check backend/src/routes/api.js
+          node --check backend/src/routes/dashboardExtra.js
+
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Package deployment archive
+        run: |
+          tar -czf /tmp/daloka-update.tar.gz \
+            backend/src \
+            backend/package.json \
+            backend/package-lock.json \
+            backend/.sequelizerc \
+            frontend/dist
+
+      - name: Upload and deploy to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PASSWORD: ${{ secrets.VPS_PASSWORD }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_USER" ]; then
+            echo "Error: Secrets VPS_HOST dan VPS_USER wajib diisi di GitHub Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+          if [ -z "$VPS_SSH_KEY" ] && [ -z "$VPS_PASSWORD" ]; then
+            echo "Error: Isi salah satu secret VPS_PASSWORD atau VPS_SSH_KEY di GitHub Actions Secrets."
+            exit 1
+          fi
+
+          PORT="${VPS_PORT:-22}"
+          SSH_OPTS="-p $PORT -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+          SCP_OPTS="-P $PORT -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+
+          REMOTE_SCRIPT=$(cat <<'REMOTE_EOF'
+          set -e
+          export PATH="$PATH:/usr/local/bin"
+          tar -tzf /tmp/daloka-update.tar.gz > /dev/null
+          mkdir -p /var/www/daloka/frontend
+          rm -rf /var/www/daloka/frontend/dist
+          tar -xzf /tmp/daloka-update.tar.gz -C /var/www/daloka
+          rm -f /tmp/daloka-update.tar.gz
+          cd /var/www/daloka/backend
+          npm ci --omit=dev
+          mkdir -p uploads/packages
+          pm2 restart daloka-backend --update-env || pm2 start src/server.js --name daloka-backend
+          pm2 save
+          sleep 2
+          curl -fsS http://127.0.0.1:5000/health
+          REMOTE_EOF
+          )
+
+          if [ -n "$VPS_SSH_KEY" ]; then
+            mkdir -p ~/.ssh
+            printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            scp -i ~/.ssh/deploy_key $SCP_OPTS /tmp/daloka-update.tar.gz "${VPS_USER}@${VPS_HOST}:/tmp/daloka-update.tar.gz"
+            printf '%s\n' "$REMOTE_SCRIPT" | ssh -i ~/.ssh/deploy_key $SSH_OPTS "${VPS_USER}@${VPS_HOST}" 'bash -s'
+          else
+            sudo apt-get update -y && sudo apt-get install -y sshpass
+            export SSHPASS="$VPS_PASSWORD"
+            sshpass -e scp $SCP_OPTS /tmp/daloka-update.tar.gz "${VPS_USER}@${VPS_HOST}:/tmp/daloka-update.tar.gz"
+            printf '%s\n' "$REMOTE_SCRIPT" | sshpass -e ssh $SSH_OPTS "${VPS_USER}@${VPS_HOST}" 'bash -s'
+          fi

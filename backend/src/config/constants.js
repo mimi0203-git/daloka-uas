@@ -1,0 +1,3 @@
+module.exports = {
+  DEFAULT_WHATSAPP_NUMBER: '6285364293214'
+};
